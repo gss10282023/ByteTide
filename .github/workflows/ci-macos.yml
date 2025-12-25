@@ -1,0 +1,23 @@
+name: ci-macos
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (debug)
+        run: make debug
+
+      - name: Build (release)
+        run: make release
+
+      - name: Unit tests
+        run: make test-unit
+
+      - name: Part1 regression tests
+        run: make p1tests

@@ -1,0 +1,20 @@
+services:
+  btided:
+    build: .
+    volumes:
+      - ${DEMO_DIR:-.tmp/demo}:/work
+    command:
+      - bash
+      - -lc
+      - '[ -f /work/payload.data ] || dd if=/dev/zero of=/work/payload.data bs=1024 count=128 status=none; pkgmake /work/payload.data -o /work/payload.bpkg --filename payload.data && btided --listen 0.0.0.0:9000 --bpkg /work/payload.bpkg ${BTIDED_ARGS:-}'
+
+  btidectl:
+    build: .
+    volumes:
+      - ${DEMO_DIR:-.tmp/demo}:/work
+    command:
+      - bash
+      - -lc
+      - while [ ! -f /work/payload.bpkg ]; do sleep 0.05; done; btidectl --peer btided:9000 --bpkg /work/payload.bpkg --out /work/out --concurrency 16
+    depends_on:
+      - btided

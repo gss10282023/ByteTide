@@ -1,0 +1,13 @@
+{
+  "throughput_MBps": 48.901,
+  "p95_ms": 1.234,
+  "p99_ms": 2.345,
+  "cpu_pct": 92.00,
+  "event_loop_cpu_pct": 15.00,
+  "workers_cpu_pct": 77.00,
+  "rss_mb": 20.10,
+  "connections": 1,
+  "concurrency": 16,
+  "in_flight_requests_peak": 16,
+  "verify_mode": "pool"
+}

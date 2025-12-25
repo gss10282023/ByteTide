@@ -1,0 +1,42 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (release)
+        run: make release
+
+      - name: Unit tests
+        run: make test-unit
+
+      - name: Package artifacts
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME}"
+          DIST_DIR="dist/btide-${VERSION}-linux-x86_64"
+          mkdir -p "${DIST_DIR}"
+          cp pkgmain pkgmake btidectl btided btide "${DIST_DIR}/"
+          cp README.md LICENSE CONTRIBUTING.md SECURITY.md "${DIST_DIR}/"
+          cp config.cfg "${DIST_DIR}/" || true
+          tar -C dist -czf "btide-${VERSION}-linux-x86_64.tar.gz" "btide-${VERSION}-linux-x86_64"
+          sha256sum "btide-${VERSION}-linux-x86_64.tar.gz" > "btide-${VERSION}-linux-x86_64.sha256"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            btide-${{ github.ref_name }}-linux-x86_64.tar.gz
+            btide-${{ github.ref_name }}-linux-x86_64.sha256
+

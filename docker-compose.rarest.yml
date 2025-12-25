@@ -1,0 +1,36 @@
+services:
+  btided_full:
+    build: .
+    volumes:
+      - ${DEMO_DIR:-.tmp/rarest}:/work
+    command:
+      - bash
+      - -lc
+      - '[ -f /work/payload.data ] || dd if=/dev/zero of=/work/payload.data bs=1024 count=128 status=none; pkgmake /work/payload.data -o /work/payload.bpkg --filename payload.data && btided --listen 0.0.0.0:9000 --bpkg /work/payload.bpkg'
+
+  btided_left:
+    build: .
+    volumes:
+      - ${DEMO_DIR:-.tmp/rarest}:/work
+    command:
+      - bash
+      - -lc
+      - while [ ! -f /work/payload.bpkg ]; do sleep 0.05; done; btided --listen 0.0.0.0:9001 --bpkg /work/payload.bpkg --state /work/state_seed2.bin
+
+  btided_tail:
+    build: .
+    volumes:
+      - ${DEMO_DIR:-.tmp/rarest}:/work
+    command:
+      - bash
+      - -lc
+      - while [ ! -f /work/payload.bpkg ]; do sleep 0.05; done; btided --listen 0.0.0.0:9002 --bpkg /work/payload.bpkg --state /work/state_seed3.bin
+
+  btidectl:
+    build: .
+    volumes:
+      - ${DEMO_DIR:-.tmp/rarest}:/work
+    command:
+      - bash
+      - -lc
+      - "true"
